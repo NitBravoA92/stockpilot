@@ -1,0 +1,86 @@
+<div class="shell">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Counter</p>
+      <h1>StockPilot</h1>
+    </div>
+    @if (session(); as current) {
+      <div class="who">
+        <span>{{ current.username }} · {{ current.tenantCode }}</span>
+        <button type="button" class="ghost" (click)="signOut()">Sign out</button>
+      </div>
+    }
+  </header>
+
+  @if (notice()) {
+    <p class="notice">{{ notice() }}</p>
+  }
+
+  @if (!session()) {
+    <section class="card sign-in">
+      <h2>Sign in</h2>
+      <div class="account-row">
+        @for (account of accounts; track account.username) {
+          <button type="button" class="ghost" (click)="chooseAccount(account.username, account.password)">
+            {{ account.username }}
+          </button>
+        }
+      </div>
+      <label>Username <input [ngModel]="username()" (ngModelChange)="username.set($event)" name="username" /></label>
+      <label>Password <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" /></label>
+      <button type="button" (click)="signIn()">Open the counter</button>
+    </section>
+  } @else {
+    <div class="grid">
+      <section class="card">
+        <h2>Catalog</h2>
+        <label>SKU <input [(ngModel)]="sku" name="sku" /></label>
+        <label>Name <input [(ngModel)]="productName" name="productName" /></label>
+        <label>Price <input [(ngModel)]="unitPrice" name="unitPrice" /></label>
+        <button type="button" (click)="createProduct()">Add product</button>
+        <ul>
+          @for (product of products(); track product.id) {
+            <li>
+              <button type="button" class="ghost" (click)="stockProductId = product.id; lineProductId = product.id">
+                {{ product.sku }} · {{ product.productName }} · {{ money(product.unitPriceMinor) }}
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Stock</h2>
+        <label>Product id <input type="number" [(ngModel)]="stockProductId" name="stockProductId" /></label>
+        <label>Quantity received <input type="number" [(ngModel)]="quantityReceived" name="quantityReceived" /></label>
+        <button type="button" (click)="receiveStock()">Receive</button>
+      </section>
+
+      <section class="card">
+        <h2>Sale</h2>
+        <button type="button" (click)="openSale()">New sale</button>
+        @if (sale(); as currentSale) {
+          <p>Sale {{ currentSale.id }} · {{ currentSale.status }} · {{ money(currentSale.totalMinor) }}</p>
+          <label>Product id <input type="number" [(ngModel)]="lineProductId" name="lineProductId" /></label>
+          <label>Quantity <input type="number" [(ngModel)]="lineQuantity" name="lineQuantity" /></label>
+          <button type="button" (click)="addLine()" [disabled]="currentSale.status !== 'DRAFT'">Add line</button>
+          <label>Payment
+            <select [(ngModel)]="paymentMethod" name="paymentMethod">
+              <option>CASH</option>
+              <option>CARD</option>
+            </select>
+          </label>
+          <button type="button" (click)="completeSale()" [disabled]="currentSale.status !== 'DRAFT'">Take payment</button>
+          <button type="button" (click)="createInvoice()" [disabled]="currentSale.status !== 'COMPLETED'">Invoice</button>
+          @for (line of currentSale.lines; track line.productId + '-' + line.quantity) {
+            <p class="line">{{ line.sku }} × {{ line.quantity }} · {{ money(line.unitPriceMinor) }}</p>
+          }
+        }
+        @if (invoice(); as currentInvoice) {
+          <p>{{ currentInvoice.invoiceNumber }} · {{ money(currentInvoice.totalMinor) }}</p>
+          <button type="button" (click)="downloadPdf()">Download PDF</button>
+        }
+      </section>
+    </div>
+  }
+</div>

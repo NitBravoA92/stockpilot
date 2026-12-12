@@ -35,27 +35,27 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
-The API listens on port 8080. Compose publishes MySQL 8.4 on `localhost:3308`. Database, user, and password are `stockpilot`. Hibernate `ddl-auto` is `validate`. Open-in-view is off.
+The API listens on port 8090. Compose publishes MySQL 8.4 on `localhost:3308`. Database, user, and password are `stockpilot`. Hibernate `ddl-auto` is `validate`. Open-in-view is off.
 
-Swagger UI: `http://localhost:8080/swagger-ui.html`  
-Health: `http://localhost:8080/actuator/health`  
+Swagger UI: `http://localhost:8090/swagger-ui.html`  
+Health: `http://localhost:8090/actuator/health`  
 
 Those two are public. `/api/**` requires basic auth and `X-Tenant-Id`.
 
 ```bash
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"sku\":\"COF-1\",\"productName\":\"Coffee\",\"unitPriceMinor\":250,\"isActive\":true}" http://localhost:8080/api/v1/products
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"sku\":\"COF-1\",\"productName\":\"Coffee\",\"unitPriceMinor\":250,\"isActive\":true}" http://localhost:8090/api/v1/products
 
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"quantityReceived\":5}" http://localhost:8080/api/v1/products/1/receipts
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"quantityReceived\":5}" http://localhost:8090/api/v1/products/1/receipts
 
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -X POST http://localhost:8080/api/v1/sales
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -X POST http://localhost:8090/api/v1/sales
 
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"productId\":1,\"quantity\":2}" http://localhost:8080/api/v1/sales/1/lines
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"productId\":1,\"quantity\":2}" http://localhost:8090/api/v1/sales/1/lines
 
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"paymentMethod\":\"CASH\"}" http://localhost:8080/api/v1/sales/1/completion
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Content-Type: application/json" -d "{\"paymentMethod\":\"CASH\"}" http://localhost:8090/api/v1/sales/1/completion
 
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -X POST http://localhost:8080/api/v1/sales/1/invoice
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -X POST http://localhost:8090/api/v1/sales/1/invoice
 
-curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Accept: application/pdf" -o invoice.pdf http://localhost:8080/api/v1/invoices/1/pdf
+curl.exe -u maria:maria-secret -H "X-Tenant-Id: NORTH" -H "Accept: application/pdf" -o invoice.pdf http://localhost:8090/api/v1/invoices/1/pdf
 ```
 
 Replace the ids with the values returned by the previous call.
@@ -70,4 +70,15 @@ Unit tests cover the sale total and a stock decrease that would go negative. Arc
 
 ## Out of scope
 
-Stripe and any other payment-provider call. `CARD` is only a value recorded on the sale. Angular and any other frontend. JasperReports. This slice renders invoice bytes with OpenPDF.
+Stripe and any other payment-provider call. `CARD` is only a value recorded on the sale. JasperReports. This slice renders invoice bytes with OpenPDF.
+
+## Counter UI
+
+The Angular app in `frontend` proxies `/api` to port 8090 and sends `X-Tenant-Id` from the signed-in account. Start MySQL and the API, then:
+
+```powershell
+cd frontend
+npm start
+```
+
+Open `http://localhost:4201`. Accounts on the sign-in card: `maria` and `north-admin` for NORTH, `south-clerk` for SOUTH.
