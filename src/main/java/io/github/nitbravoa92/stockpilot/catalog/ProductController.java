@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,5 +37,15 @@ class ProductController {
     @GetMapping("/{productId}")
     ProductResponse getProduct(@PathVariable long productId) {
         return products.getProduct(productId);
+    }
+
+    @PutMapping("/{productId}")
+    ProductResponse reviseProduct(@PathVariable long productId, @Valid @RequestBody ReviseProductRequest request) {
+        return products.reviseProduct(productId, request);
+    }
+
+    @PostMapping("/{productId}/availability")
+    ProductResponse changeAvailability(@PathVariable long productId, @Valid @RequestBody AvailabilityRequest request) {
+        return products.changeAvailability(productId, request.isActive());
     }
 }

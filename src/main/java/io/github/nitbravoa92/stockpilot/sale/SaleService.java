@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -28,6 +29,13 @@ public class SaleService {
         this.products = products;
         this.stockItems = stockItems;
         this.tenants = tenants;
+    }
+
+    @Transactional(readOnly = true)
+    public List<SaleResponse> listSales() {
+        return sales.findAllByTenantId(TenantContext.requireTenantId()).stream()
+                .map(SaleResponse::from)
+                .toList();
     }
 
     @Transactional
@@ -59,6 +67,13 @@ public class SaleService {
             }
         }
         sale.completeSale(paymentMethod, new LockedStock(locked));
+        return SaleResponse.from(sale);
+    }
+
+    @Transactional
+    public SaleResponse cancelDraft(long saleId) {
+        Sale sale = requireSale(saleId);
+        sale.cancelDraft();
         return SaleResponse.from(sale);
     }
 

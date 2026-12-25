@@ -57,6 +57,7 @@ class StockPilotApiTest {
                 "unitPriceMinor", 250,
                 "isActive", true));
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(JsonPath.<String>read(created.getBody(), "$.availabilityLabel")).isEqualTo("Active");
         long productId = number(JsonPath.read(created.getBody(), "$.id"));
 
         ResponseEntity<String> receipt = post(north, "NORTH", "/api/v1/products/" + productId + "/receipts",
@@ -77,7 +78,9 @@ class StockPilotApiTest {
                 Map.of("paymentMethod", "CASH"));
         assertThat(completed.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(JsonPath.<String>read(completed.getBody(), "$.status")).isEqualTo("COMPLETED");
+        assertThat(JsonPath.<String>read(completed.getBody(), "$.statusLabel")).isEqualTo("Completed");
         assertThat(JsonPath.<String>read(completed.getBody(), "$.paymentMethod")).isEqualTo("CASH");
+        assertThat(JsonPath.<String>read(completed.getBody(), "$.paymentMethodLabel")).isEqualTo("Cash");
         assertThat(quantityOnHand(productId)).isEqualTo(2);
 
         ResponseEntity<String> completedAgain = post(north, "NORTH", "/api/v1/sales/" + saleId + "/completion",

@@ -7,7 +7,9 @@ public record ProductResponse(
         String sku,
         String productName,
         long unitPriceMinor,
-        @JsonProperty("isActive") boolean isActive
+        @JsonProperty("isActive") boolean isActive,
+        String availabilityCode,
+        String availabilityLabel
 ) {
 
     public static ProductResponse from(Product product) {
@@ -16,6 +18,8 @@ public record ProductResponse(
                 product.getSku(),
                 product.getProductName(),
                 product.getUnitPriceMinor(),
-                product.isActive());
+                product.isActive(),
+                product.availabilityCode(),
+                product.availabilityLabel());
     }
 }

@@ -128,6 +128,13 @@ public class Sale {
         this.status = SaleStatus.COMPLETED;
     }
 
+    public void cancelDraft() {
+        if (!isDraft()) {
+            throw new SaleNotDraftException();
+        }
+        this.status = SaleStatus.CANCELLED;
+    }
+
     private Map<Product, Integer> quantitiesByProduct() {
         Map<Product, Integer> requested = new LinkedHashMap<>();
         for (SaleLine line : lines) {

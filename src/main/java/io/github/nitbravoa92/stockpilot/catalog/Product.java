@@ -66,6 +66,29 @@ public class Product {
         return active;
     }
 
+    public void revise(String productName, long unitPriceMinor) {
+        if (productName == null || productName.isBlank()) {
+            throw new IllegalArgumentException("productName is required");
+        }
+        if (unitPriceMinor < 0) {
+            throw new IllegalArgumentException("unitPriceMinor cannot be negative");
+        }
+        this.productName = productName;
+        this.unitPriceMinor = unitPriceMinor;
+    }
+
+    public void changeAvailability(boolean active) {
+        this.active = active;
+    }
+
+    public String availabilityCode() {
+        return active ? "ACTIVE" : "INACTIVE";
+    }
+
+    public String availabilityLabel() {
+        return active ? "Active" : "Inactive";
+    }
+
     public Tenant getTenant() {
         return tenant;
     }

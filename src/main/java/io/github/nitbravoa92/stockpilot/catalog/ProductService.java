@@ -50,6 +50,20 @@ public class ProductService {
         return ProductResponse.from(requireProduct(productId));
     }
 
+    @Transactional
+    public ProductResponse reviseProduct(long productId, ReviseProductRequest request) {
+        Product product = requireProduct(productId);
+        product.revise(request.productName(), request.unitPriceMinor());
+        return ProductResponse.from(product);
+    }
+
+    @Transactional
+    public ProductResponse changeAvailability(long productId, boolean active) {
+        Product product = requireProduct(productId);
+        product.changeAvailability(active);
+        return ProductResponse.from(product);
+    }
+
     @Transactional(readOnly = true)
     public Product requireProduct(long productId) {
         return products.findByIdAndTenantId(productId, TenantContext.requireTenantId())

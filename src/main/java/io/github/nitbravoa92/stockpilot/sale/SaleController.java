@@ -2,6 +2,7 @@ package io.github.nitbravoa92.stockpilot.sale;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/sales")
@@ -18,6 +20,11 @@ class SaleController {
 
     SaleController(SaleService sales) {
         this.sales = sales;
+    }
+
+    @GetMapping
+    List<SaleResponse> listSales() {
+        return sales.listSales();
     }
 
     @PostMapping
@@ -34,5 +41,10 @@ class SaleController {
     @PostMapping("/{saleId}/completion")
     SaleResponse completeSale(@PathVariable long saleId, @Valid @RequestBody CompleteSaleRequest request) {
         return sales.completeSale(saleId, request.paymentMethod());
+    }
+
+    @PostMapping("/{saleId}/cancellation")
+    SaleResponse cancelDraft(@PathVariable long saleId) {
+        return sales.cancelDraft(saleId);
     }
 }

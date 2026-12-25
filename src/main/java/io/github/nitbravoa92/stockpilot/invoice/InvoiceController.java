@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -24,6 +25,11 @@ class InvoiceController {
     ResponseEntity<InvoiceResponse> createInvoice(@PathVariable long saleId) {
         InvoiceResponse created = invoices.createInvoice(saleId);
         return ResponseEntity.created(URI.create("/api/v1/invoices/" + created.id())).body(created);
+    }
+
+    @GetMapping("/invoices")
+    List<InvoiceResponse> listInvoices() {
+        return invoices.listInvoices();
     }
 
     @GetMapping("/invoices/{invoiceId}")

@@ -6,6 +6,8 @@ import io.github.nitbravoa92.stockpilot.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class StockService {
 
@@ -17,6 +19,18 @@ public class StockService {
         this.products = products;
     }
 
+    @Transactional(readOnly = true)
+    public List<StockLevelResponse> listLevels() {
+        long tenantId = TenantContext.requireTenantId();
+        return products.listProducts().stream()
+                .map(product -> StockLevelResponse.from(
+                        requireLoaded(product.id()),
+                        stockItems.findByProductIdAndTenantId(product.id(), tenantId)
+                                .map(StockItem::getQuantityOnHand)
+                                .orElse(0)))
+                .toList();
+    }
+
     @Transactional
     public StockReceiptResponse receiveStock(long productId, int quantityReceived) {
         long tenantId = TenantContext.requireTenantId();
@@ -25,5 +39,9 @@ public class StockService {
                 .orElseGet(() -> stockItems.save(StockItem.open(product.getTenant(), product)));
         stock.receiveStock(quantityReceived);
         return StockReceiptResponse.from(stock);
+    }
+
+    private Product requireLoaded(long productId) {
+        return products.requireProduct(productId);
     }
 }

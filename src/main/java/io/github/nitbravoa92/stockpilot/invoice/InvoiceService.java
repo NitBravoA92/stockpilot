@@ -10,6 +10,8 @@ import io.github.nitbravoa92.stockpilot.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class InvoiceService {
 
@@ -39,6 +41,13 @@ public class InvoiceService {
         String invoiceNumber = sale.getTenant().getTenantCode() + "-" + "%06d".formatted(sequence.allocateNext());
         Invoice invoice = invoices.save(new Invoice(sale.getTenant(), sale, invoiceNumber, sale.getTotalMinor()));
         return InvoiceResponse.from(invoice);
+    }
+
+    @Transactional(readOnly = true)
+    public List<InvoiceResponse> listInvoices() {
+        return invoices.findAllByTenantId(TenantContext.requireTenantId()).stream()
+                .map(InvoiceResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
