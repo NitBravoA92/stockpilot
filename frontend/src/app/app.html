@@ -1,0 +1,31 @@
+@if (store.session(); as current) {
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <p class="eyebrow">Counter</p>
+        <strong>StockPilot</strong>
+        <span class="role">{{ store.profile()?.tenantLabel }} · {{ current.username }}</span>
+      </div>
+      <nav>
+        <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+        <a routerLink="/catalog" routerLinkActive="active">Catalog</a>
+        <a routerLink="/receiving" routerLinkActive="active">Stock</a>
+        <a routerLink="/sales" routerLinkActive="active">Sales</a>
+        <a routerLink="/sale" routerLinkActive="active">Register</a>
+        <a routerLink="/invoices" routerLinkActive="active">Invoices</a>
+      </nav>
+      <button type="button" class="ghost" (click)="signOut()">Sign out</button>
+    </aside>
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}
+
+<div class="toasts" aria-live="polite">
+  @for (toast of toasts.items(); track toast.id) {
+    <button type="button" class="toast" [class]="toast.tone" (click)="dismiss(toast.id)">{{ toast.text }}</button>
+  }
+</div>
